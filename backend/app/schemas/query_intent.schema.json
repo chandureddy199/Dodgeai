@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://o2c.local/query_intent.schema.json",
+  "title": "O2CQueryIntent",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "intent", "entity", "filters", "metrics", "limit"],
+  "properties": {
+    "version": { "const": 1 },
+    "intent": {
+      "type": "string",
+      "enum": [
+        "aggregate.top_products_by_billing",
+        "aggregate.top_customers_by_revenue",
+        "trace.document_flow",
+        "anomaly.broken_flows"
+      ]
+    },
+    "entity": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "id"],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": ["order", "delivery", "invoice", "payment", "customer", "product"]
+            },
+            "id": { "type": "string", "minLength": 1, "maxLength": 256 }
+          }
+        }
+      ]
+    },
+    "filters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "customer_id": { "type": "string", "maxLength": 64 },
+        "date_from": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "date_to": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "anomaly": {
+          "type": "string",
+          "enum": ["delivered_not_invoiced", "invoiced_not_paid"]
+        },
+        "currency": { "type": "string", "maxLength": 8 }
+      }
+    },
+    "metrics": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "string",
+        "enum": ["billing_amount", "order_value", "payment_amount", "line_count"]
+      }
+    },
+    "limit": { "type": "integer", "minimum": 1, "maximum": 500 }
+  }
+}
