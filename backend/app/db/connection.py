@@ -11,7 +11,9 @@ from app.config import Settings
 def get_connection(settings: Settings) -> Generator[psycopg.Connection, None, None]:
     conn = psycopg.connect(settings.database_url, row_factory=dict_row)
     try:
-        conn.execute("SET statement_timeout = %s", (f"{settings.statement_timeout_ms}ms",))
+        # SET does not accept server-side parameters ($1); use a validated integer (milliseconds).
+        ms = int(settings.statement_timeout_ms)
+        conn.execute(f"SET statement_timeout = {ms}")
         yield conn
         conn.commit()
     except Exception:
